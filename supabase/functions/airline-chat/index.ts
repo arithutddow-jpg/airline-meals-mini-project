@@ -381,7 +381,12 @@ Deno.serve(async (request) => {
     parameters: toGeminiSchema(tool.function.parameters),
   }));
   const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const fallbackModels = (Deno.env.get("GEMINI_FALLBACK_MODELS")
+    || "gemini-3.6-flash,gemini-3.5-flash-lite")
+    .split(",")
+    .map((candidate) => candidate.trim())
+    .filter(Boolean);
+  const modelCandidates = [...new Set([model, ...fallbackModels])].slice(0, 3);
   const contents: Array<Record<string, unknown>> = [
     ...history.map((entry) => ({
       role: entry.role === "assistant" ? "model" : "user",
@@ -391,63 +396,94 @@ Deno.serve(async (request) => {
   ];
 
   try {
-    const requestGemini = async (toolMode: "AUTO" | "NONE") => {
-      let response: Response;
-      try {
-        response = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "x-goog-api-key": geminiApiKey,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents,
-            tools: [{ functionDeclarations }],
-            toolConfig: { functionCallingConfig: { mode: toolMode } },
-            generationConfig: { temperature: 0 },
-          }),
-          signal: AbortSignal.timeout(45000),
-        });
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "TimeoutError") {
-          console.error("Google AI Studio request timed out", { model, toolMode });
-          return {
-            error: jsonResponse({ error: "Google AI Studio ใช้เวลาตอบนานเกินไป กรุณาลองใหม่อีกครั้ง" }, 504),
-            data: null,
-          };
+    const requestGemini = async (
+      toolMode: "AUTO" | "NONE",
+      preferredModel = model,
+    ) => {
+      const candidates = [
+        ...new Set([preferredModel, ...modelCandidates.filter((candidate) => candidate !== preferredModel)]),
+      ];
+      let lastError: Response | null = null;
+      for (const candidateModel of candidates) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${candidateModel}:generateContent`;
+        let response: Response;
+        try {
+          response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "x-goog-api-key": geminiApiKey,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents,
+              tools: [{ functionDeclarations }],
+              toolConfig: { functionCallingConfig: { mode: toolMode } },
+              generationConfig: { temperature: 0 },
+            }),
+            signal: AbortSignal.timeout(18000),
+          });
+        } catch (error) {
+          const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+          console.error(
+            timedOut ? "Google AI Studio request timed out; trying fallback model" : "Google AI Studio request failed; trying fallback model",
+            { model: candidateModel, toolMode },
+          );
+          lastError = jsonResponse({
+            error: timedOut
+              ? "Google AI Studio ใช้เวลาตอบนานเกินไปในทุกโมเดล กรุณาลองใหม่อีกครั้ง"
+              : "ไม่สามารถเชื่อมต่อ Google AI Studio ด้วยโมเดลที่ตั้งค่าไว้ได้",
+          }, timedOut ? 504 : 502);
+          continue;
         }
-        throw error;
-      }
-      const responseText = await response.text();
-      let data: Record<string, unknown>;
-      try {
-        data = JSON.parse(responseText);
-      } catch {
-        console.error("Google AI Studio returned invalid JSON", response.status, responseText);
-        return {
-          error: jsonResponse({ error: "Google AI Studio returned an invalid response." }, 502),
-          data: null,
-        };
-      }
-      if (!response.ok) {
-        const providerError = data.error as { message?: unknown } | undefined;
-        console.error("Google AI Studio request failed", response.status, providerError?.message || data);
-        return {
-          error: jsonResponse({
+
+        const responseText = await response.text();
+        let data: Record<string, unknown>;
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          console.error("Google AI Studio returned invalid JSON; trying fallback model", {
+            model: candidateModel,
+            status: response.status,
+          });
+          lastError = jsonResponse({ error: "Google AI Studio returned an invalid response." }, 502);
+          continue;
+        }
+        if (!response.ok) {
+          const providerError = data.error as { message?: unknown } | undefined;
+          console.error("Google AI Studio request failed; trying fallback model", {
+            model: candidateModel,
+            status: response.status,
+            error: providerError?.message || data,
+          });
+          lastError = jsonResponse({
             error: typeof providerError?.message === "string"
               ? `Google AI Studio request failed: ${providerError.message}`
               : "Google AI Studio request failed.",
-          }, 502),
-          data: null,
-        };
+          }, response.status);
+          if (
+            response.status < 500
+            && response.status !== 408
+            && response.status !== 429
+            && response.status !== 404
+          ) {
+            break;
+          }
+          continue;
+        }
+        return { error: null, data, model: candidateModel };
       }
-      return { error: null, data };
+      return {
+        error: lastError || jsonResponse({ error: "No Gemini models are configured." }, 500),
+        data: null,
+        model: null,
+      };
     };
 
     const firstResult = await requestGemini("AUTO");
     if (firstResult.error) return firstResult.error;
     const firstData = firstResult.data;
+    const activeModel = firstResult.model || model;
     const candidate = (firstData?.candidates as Array<Record<string, unknown>> | undefined)?.[0];
     const candidateContent = candidate?.content as Record<string, unknown> | undefined;
     const responseParts = candidateContent?.parts as Array<Record<string, unknown>> | undefined;
@@ -468,7 +504,7 @@ Deno.serve(async (request) => {
       if (!answer) {
         return jsonResponse({ error: "The assistant returned an empty answer; please rephrase the question." }, 422);
       }
-      return jsonResponse({ answer, evidence: [], model: firstData?.modelVersion || model });
+      return jsonResponse({ answer, evidence: [], model: firstData?.modelVersion || activeModel });
     }
     if (functionCalls.length > 5) {
       return jsonResponse({ error: "The assistant requested too many database tools." }, 422);
@@ -706,7 +742,7 @@ Deno.serve(async (request) => {
     }
     contents.push({ role: "user", parts: functionResponses });
 
-    const answerResult = await requestGemini("NONE");
+    const answerResult = await requestGemini("NONE", activeModel);
     if (answerResult.error) return answerResult.error;
     const answerData = answerResult.data;
     const answerParts = (
@@ -725,7 +761,7 @@ Deno.serve(async (request) => {
       answer,
       evidence,
       ...(pendingOrder ? { pending_order: pendingOrder } : {}),
-      model: answerData?.modelVersion || model,
+      model: answerData?.modelVersion || answerResult.model || activeModel,
     });
   } catch (error) {
     console.error("Google AI Studio chat request failed", error);

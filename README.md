@@ -62,12 +62,14 @@ airline_meals_mini_project/
    supabase login
    supabase link --project-ref <PROJECT_REF>
    supabase secrets set GEMINI_API_KEY=<YOUR_GOOGLE_AI_STUDIO_API_KEY>
+   supabase secrets set GEMINI_MODEL=gemini-3.8-flash GEMINI_FALLBACK_MODELS=gemini-3.6-flash,gemini-3.5-flash-lite
    supabase functions deploy airline-chat
    ```
 
    สร้าง API key ใน Google AI Studio แล้วตั้งเป็น Supabase Edge Function secret
    เท่านั้น ห้ามใส่ key ในหน้าเว็บหรือ commit ลง source code; ตั้ง `GEMINI_MODEL`
    เพิ่มได้หากต้องการเลือกโมเดลอื่น ค่าเริ่มต้นคือ `gemini-3.8-flash`
+   ระบบจะลองโมเดลสำรองสูงสุด 2 รุ่นเมื่อโมเดลตอบ error หรือ timeout
    `SUPABASE_URL` และ `SUPABASE_ANON_KEY` เป็นค่า environment ของ Edge Functions
    บน Supabase โดยปกติพร้อมใช้อยู่แล้ว; ห้ามใช้ service-role key ใน browser
    หลังเปลี่ยน RPC หรือ Edge Function ให้รัน `database/supabase_schema.sql`

@@ -971,7 +971,7 @@ async function sendChat(event) {
   $("#chat-history").scrollTop = $("#chat-history").scrollHeight;
   const submitButton = $("#chat-form button");
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 110000);
+  const timeoutId = setTimeout(() => controller.abort(), 135000);
   submitButton.disabled = true;
   try {
     const { data, error } = await state.supabase.functions.invoke("airline-chat", {
