@@ -820,6 +820,25 @@ function renderEvidence(evidence) {
   }).join("");
 }
 
+async function getFunctionErrorMessage(error) {
+  const response = error?.context;
+  if (!(response instanceof Response)) return error?.message || "ตรวจสอบ Edge Function และการเชื่อมต่อ";
+  try {
+    const body = await response.clone().text();
+    if (body) {
+      try {
+        const payload = JSON.parse(body);
+        if (typeof payload.error === "string") return payload.error;
+      } catch {
+        return body;
+      }
+    }
+  } catch (readError) {
+    console.error("Could not read Edge Function error response", readError);
+  }
+  return `${error.message || "Edge Function request failed"} (HTTP ${response.status})`;
+}
+
 function appendMessage(role, text, evidence = []) {
   const history = $("#chat-history");
   history.querySelector(".chat-empty")?.remove();
@@ -952,7 +971,7 @@ async function sendChat(event) {
   $("#chat-history").scrollTop = $("#chat-history").scrollHeight;
   const submitButton = $("#chat-form button");
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 55000);
+  const timeoutId = setTimeout(() => controller.abort(), 110000);
   submitButton.disabled = true;
   try {
     const { data, error } = await state.supabase.functions.invoke("airline-chat", {
@@ -977,7 +996,7 @@ async function sendChat(event) {
     pending.remove();
     const errorMessage = controller.signal.aborted
       ? "ใช้เวลาตอบนานเกินไป กรุณาลองใหม่อีกครั้ง หากยังเกิดซ้ำ ให้ตรวจ Logs ของ Edge Function airline-chat ใน Supabase"
-      : error.message || "ตรวจสอบ Edge Function, GEMINI_API_KEY และการเชื่อมต่อ";
+      : await getFunctionErrorMessage(error);
     appendMessage("assistant", `ไม่สามารถตอบคำถามได้: ${errorMessage}`);
     reportError("Chat ทำงานไม่สำเร็จ", error);
   } finally {

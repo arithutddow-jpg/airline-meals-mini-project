@@ -407,7 +407,7 @@ Deno.serve(async (request) => {
             toolConfig: { functionCallingConfig: { mode: toolMode } },
             generationConfig: { temperature: 0 },
           }),
-          signal: AbortSignal.timeout(20000),
+          signal: AbortSignal.timeout(45000),
         });
       } catch (error) {
         if (error instanceof DOMException && error.name === "TimeoutError") {
