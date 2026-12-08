@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1c1029">
+  <title>Airline Meal Service</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <section id="setup-screen" class="setup-screen hidden">
+    <form id="config-form" class="setup-card">
+      <p class="eyebrow">DATABASE CONNECTION</p>
+      <h1>เชื่อมต่อ Supabase</h1>
+      <p>กรอก Project URL และ anon/publishable key จาก Project Settings → API ระบบจะเก็บค่าไว้ใน browser เครื่องนี้เท่านั้น</p>
+      <label>Supabase Project URL<input id="project-url" type="url" placeholder="https://your-project.supabase.co" required></label>
+      <label>Anon / Publishable key<input id="anon-key" type="password" autocomplete="off" required></label>
+      <div class="form-actions"><button class="primary" type="submit">บันทึกการเชื่อมต่อ</button></div>
+      <small>ห้ามนำ service_role key หรือ Gemini API key มาใส่ที่นี่</small>
+    </form>
+  </section>
+
+  <section id="auth-screen" class="auth-screen hidden">
+    <div class="auth-aside">
+      <p class="eyebrow">AIE313 · MINI PROJECT</p>
+      <h1>อาหารบนเที่ยวบิน<br><span>จัดการง่ายในที่เดียว</span></h1>
+      <p>จองอาหาร ตรวจสอบเที่ยวบิน และวิเคราะห์ความคิดเห็นจากผู้โดยสาร</p>
+      <div class="auth-decoration">✦</div>
+    </div>
+    <form id="auth-form" class="auth-card">
+      <p class="eyebrow">WELCOME ABOARD</p>
+      <h2 id="auth-title">เข้าสู่ระบบ</h2>
+      <label id="name-field" class="hidden">ชื่อที่ใช้แสดง<input id="auth-name" autocomplete="name"></label>
+      <label>อีเมล<input id="auth-email" type="email" autocomplete="email" required></label>
+      <label>รหัสผ่าน<input id="auth-password" type="password" minlength="8" autocomplete="current-password" required></label>
+      <button id="auth-submit" class="primary full" type="submit">เข้าสู่ระบบ</button>
+      <button id="auth-toggle" class="link-button" type="button">ยังไม่มีบัญชี? สมัครสมาชิก</button>
+      <p class="muted small">ระบบสาธิตใช้ Supabase Auth และบันทึกเฉพาะข้อมูลโปรไฟล์ที่จำเป็น</p>
+    </form>
+  </section>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Airline Meal Service home"><span class="brand-mark">A</span><span>Airline<span class="brand-light">Meals</span></span></a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav id="main-nav">
+        <button class="nav-item active" data-admin-only data-page="dashboard"><span>◫</span> ภาพรวม</button>
+        <button class="nav-item" data-page="orders"><span>▤</span> คำสั่งอาหาร</button>
+        <button id="crew-nav" class="nav-item hidden" data-page="crew"><span>☑</span> Cabin Service</button>
+        <button class="nav-item" data-admin-only data-page="meals"><span>◇</span> เมนูอาหาร</button>
+        <button class="nav-item" data-admin-only data-page="flights"><span>✈</span> เที่ยวบิน</button>
+        <button class="nav-item" data-admin-only data-page="suppliers"><span>⌂</span> ผู้จัดจำหน่าย</button>
+        <button class="nav-item" data-admin-only data-page="views"><span>▦</span> รายงาน Views</button>
+        <button class="nav-item" data-page="chat"><span>✧</span> AI ช่วยสั่งอาหาร</button>
+        <button class="nav-item hidden" data-super-admin-only data-page="admins"><span>♛</span> จัดการผู้ดูแลระบบ</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-chip"><span id="avatar" class="avatar">U</span><div><strong id="user-email">ผู้ใช้</strong><small id="user-role">Passenger</small></div></div>
+        <button id="settings-button" class="nav-item hidden"><span>⚙</span> ตั้งค่า Supabase</button>
+        <button id="logout-button" class="nav-item"><span>↪</span> ออกจากระบบ</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow">AIRLINE FOOD SERVICE</p><h1 id="page-title">ภาพรวม</h1></div>
+        <div class="topbar-right"><span class="live-pill"><i></i> เชื่อมต่อแล้ว</span><span id="top-user" class="top-user"></span></div>
+      </header>
+
+      <section id="page-dashboard" class="page active" data-admin-only>
+        <div class="welcome-row">
+          <div><h2>สวัสดี ยินดีต้อนรับ</h2><p class="muted">ภาพรวมการสั่งอาหารและความพึงพอใจจากข้อมูลใน Supabase</p></div>
+          <button class="secondary" data-go="views">ดูรายงานทั้งหมด <span>→</span></button>
+        </div>
+        <div id="metric-grid" class="metric-grid"></div>
+        <div class="dashboard-grid">
+          <article class="panel panel-wide"><div class="panel-heading"><div><p class="eyebrow">POPULAR MENU</p><h3>เมนูยอดนิยม</h3></div><span class="panel-icon">◇</span></div><div id="popular-table" class="table-wrap"></div></article>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">SATISFACTION</p><h3>ความพึงพอใจรายเที่ยวบิน</h3></div><span class="panel-icon">✦</span></div><div id="satisfaction-list" class="score-list"></div></article>
+        </div>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h3>คำสั่งซื้อล่าสุด</h3></div></div><div id="recent-orders" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-orders" class="page">
+        <div class="section-intro"><div><h2>คำสั่งอาหาร</h2><p class="muted">สร้างคำสั่งอาหารล่วงหน้าและติดตามสถานะของคุณ</p></div></div>
+        <article class="panel form-panel"><h3>สั่งอาหารล่วงหน้า</h3><form id="order-form" class="inline-form">
+          <label>เที่ยวบิน<select id="order-flight" required></select></label>
+          <label class="order-menu-label">เมนูอาหาร</label>
+          <div id="order-items" class="order-menu-list"></div>
+          <div class="order-menu-actions"><button class="secondary" id="add-order-item" type="button">＋ เพิ่มเมนู</button><strong id="order-total">ยอดรวม ฿0.00</strong></div>
+          <label>วันและเวลารับอาหาร<input id="service-time" type="datetime-local" required></label>
+          <label>Timezone<select id="service-timezone" required></select></label>
+          <label>ที่นั่ง<input id="order-seat" placeholder="เช่น 12A" required maxlength="10"></label>
+          <button class="primary" type="submit">ยืนยันคำสั่ง</button>
+        </form></article>
+        <article class="panel"><div id="orders-table" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-crew" class="page">
+        <div class="section-intro"><div><h2>รายการเสิร์ฟอาหาร</h2><p class="muted">ตรวจสอบคำสั่งซื้อตามเที่ยวบินที่ได้รับมอบหมายและอัปเดตสถานะ</p></div></div>
+        <article class="panel"><div id="crew-orders-table" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-meals" class="page" data-admin-only>
+        <div class="section-intro"><div><h2>จัดการเมนูอาหาร</h2><p class="muted">เพิ่ม แก้ไข หรือลบข้อมูลเมนู (ต้องเข้าสู่ระบบด้วยบัญชี Admin)</p></div><button class="primary" id="add-meal">＋ เพิ่มเมนู</button></div>
+        <article class="panel"><div id="meals-table" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-flights" class="page" data-admin-only>
+        <div class="section-intro"><div><h2>จัดการเที่ยวบิน</h2><p class="muted">จัดการเที่ยวบินและเส้นทาง</p></div><button class="primary" id="add-flight">＋ เพิ่มเที่ยวบิน</button></div>
+        <article class="panel"><div id="flights-table" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-suppliers" class="page" data-admin-only>
+        <div class="section-intro"><div><h2>ผู้จัดจำหน่าย</h2><p class="muted">จัดการผู้จัดจำหน่ายอาหาร</p></div><button class="primary" id="add-supplier">＋ เพิ่มผู้จัดจำหน่าย</button></div>
+        <article class="panel"><div id="suppliers-table" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-views" class="page" data-admin-only>
+        <div class="section-intro"><div><h2>รายงานจาก Database Views</h2><p class="muted">ข้อมูลจริงที่คำนวณจาก PostgreSQL Views</p></div></div>
+        <article class="panel"><label class="view-picker">เลือก View<select id="view-picker">
+          <option value="v_meal_popularity">ความนิยมเมนู</option>
+          <option value="v_sales_by_dietary_type">ยอดขายตามประเภทอาหาร</option>
+          <option value="v_flight_satisfaction">ความพึงพอใจรายเที่ยวบิน</option>
+          <option value="v_order_status_summary">สถานะคำสั่งซื้อตามเที่ยวบิน</option>
+          <option value="v_supplier_performance">ผลการดำเนินงานผู้จัดจำหน่าย</option>
+          <option value="v_monthly_sales">ยอดขายรายเดือน</option>
+          <option value="v_order_details">รายละเอียดคำสั่งซื้อ</option>
+        </select></label><div id="view-table" class="table-wrap"></div></article>
+      </section>
+
+      <section id="page-admins" class="page" data-super-admin-only>
+        <div class="section-intro"><div><h2>จัดการผู้ดูแลระบบ</h2><p class="muted">เฉพาะ Super Admin เท่านั้นที่เพิ่มหรือถอดสิทธิ์ Admin ได้ เลือกจากบัญชีที่เคยเข้าสู่ระบบแล้ว</p></div></div>
+        <article class="panel">
+          <div class="admin-toolbar"><label class="admin-search-label">ค้นหาอีเมล<input id="admin-search" type="search" placeholder="เช่น name@bumail.net" autocomplete="off"></label><span id="admin-count" class="muted"></span></div>
+          <div id="admin-users-table" class="table-wrap"></div>
+        </article>
+      </section>
+
+      <section id="page-chat" class="page">
+        <div class="section-intro"><div><h2>AI ผู้ช่วยเลือกและสั่งอาหาร</h2><p class="muted">ขอคำแนะนำเมนู ค้นหาเที่ยวบิน ตรวจสอบคำสั่งซื้อ หรือให้ช่วยเตรียมคำสั่งซื้อได้</p></div><button class="secondary" data-go="orders">ไปหน้าสั่งอาหาร <span>→</span></button></div>
+        <div class="chat-layout">
+          <article class="panel chat-panel">
+            <div class="chat-header"><span class="chat-orb">✧</span><div><strong>Airline Meal Assistant</strong><small>ช่วยเลือกเมนู เตรียมรายการจอง และแสดงข้อมูลที่คุณมีสิทธิ์เห็น</small></div><span class="online-dot"></span></div>
+            <div id="chat-history" class="chat-history"><div class="chat-empty"><span>✧</span><h3>ให้ช่วยเลือกอาหารไหม?</h3><p>ถามได้จากเมนู เที่ยวบิน และคำสั่งซื้อที่คุณมีสิทธิ์ดู</p><div class="prompt-chips"><button data-prompt="ช่วยแนะนำเมนูอาหารที่มี พร้อมราคา">แนะนำเมนูอาหาร</button><button data-prompt="มีเที่ยวบินและเมนูที่สั่งได้อะไรบ้าง">ค้นหาเที่ยวบินที่สั่งอาหารได้</button><button data-prompt="ช่วยฉันสั่งอาหารล่วงหน้า">ช่วยสั่งอาหาร</button><button data-prompt="ฉันมีคำสั่งซื้ออะไรบ้าง">ตรวจสอบคำสั่งซื้อของฉัน</button><button data-prompt="บอกวิธีสั่งอาหารล่วงหน้า">วิธีสั่งอาหารล่วงหน้า</button></div></div></div>
+            <form id="chat-form" class="chat-input"><input id="chat-message" placeholder="พิมพ์คำถามของคุณ..." autocomplete="off" required><button class="primary" type="submit" aria-label="ส่งคำถาม">ส่ง <span>↑</span></button></form>
+          </article>
+          <aside class="panel chat-tips"><p class="eyebrow">ผู้ช่วยการจอง</p><h3>ช่วยคุณเลือกก่อนสั่ง</h3><ul><li><b>แนะนำเมนู</b><span>ค้นหาตามประเภทอาหาร ราคา และข้อมูลโภชนาการที่มี</span></li><li><b>ค้นหาเที่ยวบิน</b><span>ดูเที่ยวบินที่มีเมนูพร้อมให้สั่ง</span></li><li><b>ช่วยติดตาม</b><span>สอบถามสถานะคำสั่งซื้อที่คุณมีสิทธิ์เข้าถึง</span></li><li><b>เตรียมคำสั่งซื้อ</b><span>บอกเที่ยวบิน เมนู ที่นั่ง จำนวน และเวลาพร้อม timezone ให้ครบ</span></li></ul><div class="security-note">AI จะสรุปรายการให้ตรวจสอบก่อน คำสั่งซื้อจะถูกสร้างเมื่อคุณกด “ยืนยันและสั่งซื้อ” เท่านั้น</div></aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="record-dialog" class="record-dialog"><form id="record-form" method="dialog"><div class="dialog-heading"><div><p class="eyebrow">DATABASE RECORD</p><h2 id="record-title">เพิ่มข้อมูล</h2></div><button class="icon-button" value="cancel" aria-label="ปิด">×</button></div><div id="record-fields" class="record-fields"></div><div class="form-actions"><button class="secondary" value="cancel">ยกเลิก</button><button class="primary" id="record-save" type="submit">บันทึก</button></div></form></dialog>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>AIE313 Mini Project — Presentation</title>
+<style>
+@page { size: 13.333in 7.5in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { color: #172a43; font-family: "Leelawadee UI", "Segoe UI", sans-serif; }
+.slide { background: #f7f9fc; height: 7.5in; overflow: hidden; page-break-after: always; padding: .62in .78in .55in; position: relative; width: 13.333in; }
+.slide:last-child { page-break-after: auto; }
+.slide::before { background: linear-gradient(90deg,#467bf2,#4db9cf); content: ""; height: 5px; left: 0; position: absolute; right: 0; top: 0; }
+.dark { background: radial-gradient(circle at 85% 12%,#214775 0,#10233f 45%); color: #fff; }
+.dark::before { display: none; }
+.eyebrow { color: #7288a3; font-size: 13px; font-weight: 700; letter-spacing: 2px; margin: 0 0 12px; }
+.dark .eyebrow { color: #8eb3fa; }
+h1 { font-size: 42px; letter-spacing: -.6px; line-height: 1.16; margin: 0 0 18px; }
+h2 { color: #122a49; font-size: 31px; letter-spacing: -.3px; line-height: 1.22; margin: 0 0 22px; }
+.dark h2 { color: white; }
+h3 { color: #17365c; font-size: 18px; margin: 0 0 10px; }
+p { color: #64758a; font-size: 16px; line-height: 1.55; margin: 0 0 12px; }
+.dark p { color: #cfdbeb; }
+.subtitle { font-size: 21px; max-width: 720px; }
+.accent { color: #7fa8ff; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(2,1fr); }
+.grid.three { grid-template-columns: repeat(3,1fr); }
+.grid.four { grid-template-columns: repeat(4,1fr); }
+.card { background: #fff; border: 1px solid #e8edf4; border-radius: 14px; padding: 18px 20px; }
+.dark .card { background: #ffffff10; border-color: #ffffff1a; }
+.card p { font-size: 14px; margin: 4px 0 0; }
+.kpi { color: #477df4; font-size: 31px; font-weight: 700; margin-bottom: 5px; }
+.tag { background: #eaf0ff; border-radius: 18px; color: #466fcd; display: inline-block; font-size: 12px; font-weight: 600; margin: 4px 5px 0 0; padding: 7px 12px; }
+.dark .tag { background: #ffffff18; color: #c6d9ff; }
+.flow { align-items: center; display: flex; gap: 9px; margin-top: 40px; }
+.flow span { background: white; border: 1px solid #e5ebf3; border-radius: 12px; color: #274364; flex: 1; font-size: 14px; font-weight: 700; padding: 20px 10px; text-align: center; }
+.flow b { color: #6991ea; font-size: 22px; }
+.tree { background: #fff; border: 1px solid #e5ebf3; border-radius: 14px; color: #47627f; font-family: Consolas, monospace; font-size: 15px; line-height: 1.75; padding: 21px 26px; white-space: pre-wrap; }
+.small { font-size: 12px; }
+.code { background: #10233f; border-radius: 11px; color: #d7e5fa; font-family: Consolas, monospace; font-size: 13px; line-height: 1.6; padding: 18px; }
+.placeholder { align-items: center; background: repeating-linear-gradient(135deg,#f0f3f8,#f0f3f8 10px,#e9eef5 10px,#e9eef5 20px); border: 1px dashed #9cacc1; border-radius: 12px; color: #677b94; display: flex; font-size: 14px; justify-content: center; min-height: 145px; padding: 20px; text-align: center; }
+.cols { align-items: start; display: grid; gap: 25px; grid-template-columns: 1.1fr .9fr; }
+ul { color: #536982; font-size: 15px; line-height: 1.75; margin: 0; padding-left: 21px; }
+.dark ul { color: #dae4f1; }
+.footer { bottom: .28in; color: #8a9aaf; font-size: 10px; left: .78in; position: absolute; right: .78in; }
+.slide-no { float: right; }
+.large-number { color: #dce7f8; font-size: 100px; font-weight: 700; line-height: 1; }
+.dark .large-number { color: #ffffff19; }
+.quote { border-left: 4px solid #5685f4; color: #405a7a; font-size: 19px; line-height: 1.65; margin-top: 30px; padding: 10px 0 10px 20px; }
+@media print { .slide { break-after: page; } }
+</style>
+</head>
+<body>
+<section class="slide dark">
+  <p class="eyebrow">AIE313 · DATABASE SYSTEM · MINI PROJECT</p>
+  <h1>Airline In-flight<br><span class="accent">Meal Service</span></h1>
+  <p class="subtitle">ระบบจัดการสั่งอาหารล่วงหน้าและวิเคราะห์ความพึงพอใจบนเที่ยวบิน</p>
+  <div style="margin-top:42px"><span class="tag">Supabase PostgreSQL</span><span class="tag">Web Application</span><span class="tag">AI Chat</span></div>
+  <p style="margin-top:60px">สมาชิก: ____________________ · ____________________ · ____________________</p>
+  <div class="footer">AIE313 Mini Project <span class="slide-no">01</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">01 · BACKGROUND</p><h2>ปัญหาและความสำคัญ</h2>
+  <div class="cols"><div><p>การสั่งอาหารบนเที่ยวบินต้องประสานข้อมูลหลายส่วน หากข้อมูลไม่เชื่อมโยงกันอาจเตรียมเมนูผิดเที่ยวบิน/ที่นั่ง และยากต่อการสรุปความนิยมของอาหาร</p>
+    <div class="quote">รวมข้อมูลการจอง การเสิร์ฟ และผลประเมินไว้ในฐานข้อมูลเดียว เพื่อให้บริการแม่นยำและวิเคราะห์ได้</div></div>
+    <div class="grid"><div class="card"><h3>ข้อมูลกระจาย</h3><p>Passenger · Flight · Meal · Supplier</p></div><div class="card"><h3>ติดตามยาก</h3><p>สถานะคำสั่งและที่นั่ง</p></div><div class="card"><h3>วิเคราะห์ช้า</h3><p>ยอดขายและคะแนนบริการ</p></div><div class="card"><h3>ตอบคำถาม</h3><p>ใช้ Chat กับข้อมูลจริง</p></div></div>
+  </div><div class="footer">Airline Meal Service <span class="slide-no">02</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">02 · OBJECTIVES</p><h2>วัตถุประสงค์และขอบเขต</h2>
+  <div class="grid three">
+    <div class="card"><div class="kpi">01</div><h3>ออกแบบฐานข้อมูล</h3><p>16 ตาราง ความสัมพันธ์ PK/FK และ normalization ถึง 3NF</p></div>
+    <div class="card"><div class="kpi">02</div><h3>ใช้งานได้จริง</h3><p>Supabase Auth, RLS, CRUD, คำสั่งอาหาร และรายงาน Views</p></div>
+    <div class="card"><div class="kpi">03</div><h3>ถามข้อมูลด้วยภาษา</h3><p>Chat เรียก read-only tools และแสดงหลักฐานจากฐานข้อมูล</p></div>
+  </div><p style="margin-top:24px">กลุ่มผู้ใช้: Passenger · Cabin Crew · Admin · Analyst</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">03</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">03 · USERS & USE CASES</p><h2>ผู้ใช้และหน้าที่ของระบบ</h2>
+  <div class="grid four">
+    <div class="card"><h3>Passenger</h3><p>สมัคร/login, ดูเมนู/เที่ยวบิน, สั่งอาหาร, ดูคำสั่งของตน, ส่ง feedback</p></div>
+    <div class="card"><h3>Cabin Crew</h3><p>ดูคำสั่งตามเที่ยวบินและที่นั่ง, ตรวจข้อจำกัดอาหาร, เปลี่ยนสถานะเสิร์ฟ</p></div>
+    <div class="card"><h3>Admin</h3><p>CRUD เมนู/เที่ยวบิน/Supplier, ดูข้อมูลและรายงาน</p></div>
+    <div class="card"><h3>Analyst</h3><p>อ่าน Views, วิเคราะห์ยอดขายและคะแนน, ถาม Chat</p></div>
+  </div><p style="margin-top:25px">สิทธิ์ตรวจที่ฐานข้อมูลด้วย Row Level Security ไม่พึ่งการซ่อนปุ่มบนหน้าเว็บ</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">04</span></div>
+</section>
+
+<section class="slide dark">
+  <p class="eyebrow">04 · SYSTEM ARCHITECTURE</p><h2>สถาปัตยกรรมระบบ</h2>
+  <div class="flow"><span>Web UI<br>HTML · JS</span><b>→</b><span>Supabase Auth<br>JWT</span><b>→</b><span>PostgreSQL<br>RLS · Views · RPC</span></div>
+  <div class="flow" style="margin-top:18px"><span>Chat UI</span><b>→</b><span>Edge Function<br>verify JWT</span><b>→</b><span>Gemini<br>Function Calling</span></div>
+  <p style="margin-top:34px">LLM ไม่ได้รัน SQL ที่สร้างเอง แต่เลือกจาก RPC ที่กำหนดและตรวจสิทธิ์ด้วย JWT ของผู้ใช้</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">05</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">05 · WORKFLOW</p><h2>ขั้นตอนการทำงาน</h2>
+  <div class="flow"><span>สมัคร / Login</span><b>→</b><span>เลือก Flight<br>และ Meal</span><b>→</b><span>สร้าง Order<br>แบบ atomic</span><b>→</b><span>Cabin Crew<br>เสิร์ฟอาหาร</span></div>
+  <div class="flow" style="margin-top:20px"><span>Passenger<br>ประเมิน</span><b>→</b><span>PostgreSQL<br>Views</span><b>→</b><span>Dashboard<br>และ AI Chat</span></div>
+  <div class="footer">Airline Meal Service <span class="slide-no">06</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">06 · DATABASE MODEL</p><h2>ER Model: Entity หลักและความสัมพันธ์</h2>
+  <div class="tree">Passenger 1 ── M Meal_Order 1 ── M Order_Detail M ── 1 Meal
+      │                    │
+      ├── M Survey_Response└── M Feedback
+      ├── M Feedback
+      └── M Food_Pre_Order
+
+Flight 1 ── M Meal_Order / Cabin_Crew / Feedback / Survey_Response
+Flight M ── N Meal (Flight_Meal)
+Flight M ── N Supplier (Flight_Supplier)
+Supplier 1 ── M Contract ── M Audit
+Admin 1 ── M Supplier / Contract / Meal</div>
+  <p class="small" style="margin-top:12px">ER Diagram ฉบับเต็มและ attributes อยู่ใน docs/database_design.md</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">07</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">07 · NORMALIZATION</p><h2>Normalization ถึง 3NF</h2>
+  <div class="grid three">
+    <div class="card"><h3>UNF</h3><p>รายการเมนูหลายรายการถูกรวมไว้ในช่องของ Order เดียว</p></div>
+    <div class="card"><h3>1NF → 2NF</h3><p>แยก Order_Detail และแยกข้อมูล Passenger / Flight / Meal ตามคีย์ของแต่ละ Entity</p></div>
+    <div class="card"><h3>3NF</h3><p>แยก Supplier, Contract, Audit; เชื่อม M:N ด้วย bridge tables; เก็บ unit_price เป็น snapshot</p></div>
+  </div><p style="margin-top:24px">ลดข้อมูลซ้ำและป้องกัน update anomaly พร้อมรักษาราคาสินค้าขณะสั่งซื้อ</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">08</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">08 · ANALYTICS</p><h2>Views สำหรับ Dashboard และ Chat</h2>
+  <div class="grid four">
+    <div class="card"><div class="kpi">01</div><h3>Order Details</h3><p>รายละเอียดคำสั่งพร้อม JOIN</p></div>
+    <div class="card"><div class="kpi">02</div><h3>Sales</h3><p>ยอดขายตามประเภทอาหาร</p></div>
+    <div class="card"><div class="kpi">03</div><h3>Satisfaction</h3><p>คะแนนเฉลี่ยต่อเที่ยวบิน</p></div>
+    <div class="card"><div class="kpi">04</div><h3>Meal Popularity</h3><p>จำนวนขายและคะแนนรสชาติ</p></div>
+    <div class="card"><div class="kpi">05</div><h3>Crew Orders</h3><p>ที่นั่งและข้อจำกัดอาหาร</p></div>
+    <div class="card"><div class="kpi">06</div><h3>Supplier</h3><p>สัญญาและผล Audit</p></div>
+    <div class="card"><div class="kpi">07</div><h3>Order Status</h3><p>สถานะตามเที่ยวบิน</p></div>
+    <div class="card"><div class="kpi">08</div><h3>Monthly Sales</h3><p>ยอดขายรายเดือน</p></div>
+  </div>
+  <div class="footer">Airline Meal Service <span class="slide-no">09</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">09 · SQL ANALYSIS</p><h2>SQL วิเคราะห์ข้อมูล 16 คำสั่ง</h2>
+  <div class="grid four">
+    <div class="card"><div class="kpi">04</div><h3>JOIN</h3><p>เชื่อม Passenger, Order, Flight, Meal, Survey, Crew และ Supplier</p></div>
+    <div class="card"><div class="kpi">04</div><h3>Aggregate</h3><p>COUNT, DISTINCT, SUM, AVG, MIN, MAX และ CASE/FILTER</p></div>
+    <div class="card"><div class="kpi">04</div><h3>Grouping</h3><p>GROUP BY หลายคอลัมน์, HAVING, ROLLUP, ordered aggregate</p></div>
+    <div class="card"><div class="kpi">04</div><h3>Statistics</h3><p>STDDEV, VARIANCE, MODE และ percentile</p></div>
+  </div>
+  <p style="margin-top:24px">รันได้จาก database/analysis_queries.sql หลังติดตั้ง seed data</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">10</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">10 · WEB APPLICATION</p><h2>หน้าเว็บ: Login และ Dashboard</h2>
+  <div class="cols"><div class="placeholder">[ใส่ภาพหน้าจอ Login จากระบบจริง]</div><div class="placeholder">[ใส่ภาพ Dashboard จากระบบจริง]</div></div>
+  <p style="margin-top:18px">แสดงตัวเลขจาก Views และรายการล่าสุดตามสิทธิ์ RLS ของบัญชีที่เข้าสู่ระบบ</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">11</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">11 · CRUD & SECURITY</p><h2>CRUD และการควบคุมสิทธิ์</h2>
+  <div class="grid three">
+    <div class="card"><h3>Admin</h3><p>เพิ่ม แก้ไข ลบ Meal, Flight, Supplier</p></div>
+    <div class="card"><h3>Passenger</h3><p>สร้าง Order หลายเมนูของตนผ่าน RPC ซึ่งตรวจ Flight/Meal และราคา</p></div>
+    <div class="card"><h3>Cabin Crew</h3><p>เห็นเฉพาะเที่ยวบินของตน อัปเดตสถานะผ่าน RPC แบบจำกัด</p></div>
+  </div>
+  <div class="code" style="margin-top:20px">RLS: passenger owns row · crew assigned flight · admin role<br>Order creation: create_order_with_items_scheduled() — validates active menus and calculates prices atomically<br>Passwords: Supabase Auth only — never stored in public project tables</div>
+  <div class="footer">Airline Meal Service <span class="slide-no">12</span></div>
+</section>
+
+<section class="slide dark">
+  <p class="eyebrow">12 · AI CHAT</p><h2>Chat ตอบจากข้อมูลจริง</h2>
+  <div class="grid three">
+    <div class="card"><h3>ค้นหา</h3><p>“มีเมนูอะไร ราคาไม่เกิน 300 บาท”</p></div>
+    <div class="card"><h3>JOIN</h3><p>“ดูคำสั่งซื้อของเที่ยวบิน DM0001”</p></div>
+    <div class="card"><h3>Aggregate</h3><p>“สรุปยอดขายแยกตามประเภทอาหาร”</p></div>
+  </div>
+  <p style="margin-top:24px">Evidence: RPC/View + SQL template + parameters + raw result rows · Chat history บันทึกใน chat_logs</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">13</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">13 · TESTING</p><h2>แผนทดสอบระบบ</h2>
+  <div class="grid three">
+    <div class="card"><h3>Auth</h3><p>สมัคร, ยืนยันอีเมล, Login/Logout, Password ผิด</p></div>
+    <div class="card"><h3>CRUD / RLS</h3><p>Admin ทำ CRUD; Passenger ถูกปฏิเสธ; ผู้โดยสารเห็น Order ของตน</p></div>
+    <div class="card"><h3>Chat ≥ 5 cases</h3><p>ค้นหาเมนู, ราคา, Supplier, ยอดขาย, ความพึงพอใจ และ Order</p></div>
+  </div>
+  <div class="placeholder" style="margin-top:20px;min-height:110px">[ใส่ตารางผลทดสอบจริง: คำถาม · Tool · ผลคาดหวัง · ผลจริง · ผ่าน/ไม่ผ่าน]</div>
+  <div class="footer">Airline Meal Service <span class="slide-no">14</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">14 · INDIVIDUAL PRESENTATION · DATABASE</p><h2>สมาชิก 1: Database Design</h2>
+  <ul><li>อธิบาย external/conceptual view และ Entity ที่รับผิดชอบ</li><li>อธิบาย ERD, PK/FK, cardinality และตารางเชื่อม M:N</li><li>อธิบายการแปลง UNF → 1NF → 2NF → 3NF</li><li>สาธิต SQL JOIN หรือ View อย่างน้อย 1 คำสั่ง</li></ul>
+  <p style="margin-top:24px">ผู้นำเสนอ: ____________________ · ส่วนที่รับผิดชอบ: ____________________</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">15</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">15 · INDIVIDUAL PRESENTATION · WEB/SUPABASE</p><h2>สมาชิก 2: Supabase และ Web</h2>
+  <ul><li>อธิบาย Auth trigger, role mapping และ RLS Policies</li><li>สาธิต CRUD และการสร้าง Order แบบ atomic</li><li>อธิบายการ Deploy Static Web App และการจัดการ key</li><li>ยกตัวอย่าง test case ที่ยืนยัน Passenger ไม่สามารถเขียนข้อมูลหลัก</li></ul>
+  <p style="margin-top:24px">ผู้นำเสนอ: ____________________ · ส่วนที่รับผิดชอบ: ____________________</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">16</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">16 · INDIVIDUAL PRESENTATION · ANALYTICS/CHAT</p><h2>สมาชิก 3: Analytics และ AI Chat</h2>
+  <ul><li>อธิบาย Query/Views และผลวิเคราะห์ที่สำคัญ</li><li>อธิบาย Edge Function → LLM → allowlisted RPC → PostgreSQL</li><li>สาธิต Chat 3 ประเภท พร้อม evidence และ raw rows</li><li>อธิบายวิธีป้องกัน arbitrary SQL และไม่เปิดเผย service-role key</li></ul>
+  <p style="margin-top:24px">ผู้นำเสนอ: ____________________ · ส่วนที่รับผิดชอบ: ____________________</p>
+  <div class="footer">Airline Meal Service <span class="slide-no">17</span></div>
+</section>
+
+<section class="slide">
+  <p class="eyebrow">17 · LIMITATIONS & NEXT STEPS</p><h2>สรุปและงานที่ต้องทำก่อนส่ง</h2>
+  <div class="cols"><div><ul><li>ตั้ง GEMINI_API_KEY เป็น Supabase Edge secret และ deploy Function รุ่นล่าสุด</li><li>ตรวจสอบ SQL, ถ่ายผลจริง และบันทึกผลทดสอบ</li><li>เติมชื่อสมาชิกและส่งออก PDF ฉบับสุดท้าย</li></ul></div><div class="card"><h3>งานต่อยอด</h3><p>จัดการสต็อกอาหาร การชำระเงินจริง และข้อมูลแพ้อาหารอย่างละเอียด</p><div class="placeholder" style="margin-top:16px;min-height:80px">Web URL: https://web-amber-rho-16.vercel.app</div></div></div>
+  <div class="footer">Airline Meal Service <span class="slide-no">18</span></div>
+</section>
+
+<section class="slide dark">
+  <p class="eyebrow">THANK YOU</p><h1 style="margin-top:90px">ขอบคุณครับ/ค่ะ</h1>
+  <p class="subtitle">คำถามและข้อเสนอแนะ</p>
+  <p style="margin-top:48px">Source Code: https://github.com/arithutddow-jpg/airline-meals-mini-project</p>
+  <div class="footer">AIE313 Mini Project <span class="slide-no">19</span></div>
+</section>
+</body>
+</html>

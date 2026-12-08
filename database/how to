@@ -1,0 +1,39 @@
+วิธีเปิดเว็บจากแฟลชไดรฟ์บนคอมอีกเครื่อง (แบบรันในเครื่องนั้น)
+1) ย้ายโปรเจกต์
+คัดลอกโฟลเดอร์ airline_meals_mini_project ทั้งโฟลเดอร์ลงแฟลชไดรฟ์ แล้วคัดลอกไปไว้ในคอมเครื่องใหม่ เช่น C:\Users\ชื่อผู้ใช้\Documents\airline_meals_mini_project ไม่แนะนำให้เปิดเว็บด้วยการดับเบิลคลิก index.html เพราะเว็บใช้ JavaScript module และ Supabase Auth
+
+2) เปิดเว็บด้วย Python
+ในคอมเครื่องใหม่:
+
+ติดตั้ง Python ถ้ายังไม่มี แล้วเปิด PowerShell
+เข้าโฟลเดอร์ web (แก้ path ให้ตรงตำแหน่งที่คัดลอกไว้):
+cd "C:\Users\ชื่อผู้ใช้\Documents\airline_meals_mini_project\web"
+py -m http.server 8765
+
+เปิดเบราว์เซอร์เครื่องนั้นไปที่ http://localhost:8765
+เปิดหน้าต่าง PowerShell ค้างไว้ระหว่างใช้งาน ปิดหน้าต่างนี้แล้วเว็บจะหยุด
+ถ้า py ใช้ไม่ได้ ลอง python -m http.server 8765 หรือใช้ VS Code ติดตั้ง extension Live Server แล้วเปิดไฟล์ web/index.html ด้วย Live Server
+
+localhost ใช้ได้เฉพาะเครื่องที่กำลังรันเว็บอยู่ ถ้าเปิดบนคอมใหม่ ต้องรันคำสั่งบนคอมใหม่นั้นด้วย ส่วนการดับเบิลคลิกไฟล์จากแฟลชไดรฟ์โดยตรงไม่ใช่วิธีเปิดที่แนะนำ
+
+3) เชื่อม Supabase บนคอมเครื่องใหม่
+หน้า Setup ให้กรอก Project URL และ anon/publishable key ของโปรเจกต์เดิม ค่าการเชื่อมต่อนี้เก็บใน browser ของแต่ละเครื่อง จึงต้องกรอกใหม่บนคอมเครื่องใหม่
+
+Project URL: https://tefmotqnqhutswdeezgw.supabase.co
+Key: Supabase Dashboard → Project Settings → API Keys
+ใช้เฉพาะ publishable/anon key ห้ามใส่ service_role หรือ secret key
+ล็อกอินด้วยบัญชี Supabase Auth เดิมได้ ข้อมูลอยู่ใน Supabase จึงใช้ร่วมกันระหว่างคอมได้ ไม่ได้เก็บไว้ในแฟลชไดรฟ์
+
+4) ตั้งค่าลิงก์ยืนยันอีเมล
+ใน Supabase Dashboard → Authentication → URL Configuration เพิ่ม URL ใน Redirect URLs:
+
+http://localhost:8765/**
+http://127.0.0.1:8765/**
+ตอนกดยืนยันอีเมล ให้เปิดลิงก์บนคอมที่กำลังรันเว็บอยู่ และอย่าปิดเว็บเซิร์ฟเวอร์ก่อน เพราะลิงก์จะกลับมาที่เครื่องนั้น
+
+5) ฐานข้อมูลและ AI Chat
+หลังเปลี่ยนโครงสร้างฐานข้อมูล ให้รัน supabase_schema.sql รุ่นล่าสุดใน Supabase SQL Editor เพื่อเติมเมนู active ให้ทุกเที่ยวบินและสร้าง RPC สำหรับสั่งหลายเมนูใน order เดียว จากนั้นรัน supabase_seed_data.sql หากต้องการข้อมูลตัวอย่าง. ส่วน AI Chat รุ่น Gemini จะใช้ได้เมื่อ deploy Edge Function รุ่นล่าสุดและตั้ง GEMINI_API_KEY ไว้ใน Supabase Secrets แล้ว
+
+ไฟล์แนะนำการตั้งค่าเพิ่มเติมอยู่ใน README.md.
+
+ถ้าต้องการให้ทุกเครื่องเปิดด้วย URL เดียวโดยไม่ต้องเปิด PowerShell: deploy โฟลเดอร์ web ไป Vercel หรือ Netlify แล้วเพิ่ม URL ที่ได้ใน Supabase Authentication → URL Configuration; วิธีนี้เหมาะกว่าเมื่อต้องส่งเว็บให้คนอื่นใช้งาน
