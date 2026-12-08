@@ -382,11 +382,11 @@ Deno.serve(async (request) => {
   }));
   const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash";
   const fallbackModels = (Deno.env.get("GEMINI_FALLBACK_MODELS")
-    || "gemini-3.6-flash,gemini-3.5-flash-lite")
+    || "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite")
     .split(",")
     .map((candidate) => candidate.trim())
     .filter(Boolean);
-  const modelCandidates = [...new Set([model, ...fallbackModels])].slice(0, 3);
+  const modelCandidates = [...new Set([model, ...fallbackModels])].slice(0, 4);
   const contents: Array<Record<string, unknown>> = [
     ...history.map((entry) => ({
       role: entry.role === "assistant" ? "model" : "user",
@@ -421,7 +421,7 @@ Deno.serve(async (request) => {
               toolConfig: { functionCallingConfig: { mode: toolMode } },
               generationConfig: { temperature: 0 },
             }),
-            signal: AbortSignal.timeout(18000),
+            signal: AbortSignal.timeout(15000),
           });
         } catch (error) {
           const timedOut = error instanceof DOMException && error.name === "TimeoutError";
